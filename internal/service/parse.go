@@ -145,7 +145,10 @@ func (s *Sheet) readService(line int, fields []string) error {
 	if other, ok := s.byCode[code]; ok {
 		return fmt.Errorf("%s line %d: %s is already given on line %d", s.Source, line, code, other.Line)
 	}
-	days, _ := calendar.Parse(fields[1])
+	days, err := calendar.Parse(fields[1])
+	if err != nil {
+		return fmt.Errorf("%s line %d: the running days of %s: %v", s.Source, line, code, err)
+	}
 	held := &Service{
 		Code: code,
 		Name: strings.Join(fields[2:], " "),
